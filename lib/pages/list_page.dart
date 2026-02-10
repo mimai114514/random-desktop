@@ -345,6 +345,7 @@ class _ListPageState extends State<ListPage> {
                           final group = _groups[i];
                           final id = group['id'] as int;
                           final name = group['name'] as String;
+                          final count = group['selected_count'] as int? ?? 0;
                           final isSelected = id == _selectedGroupId;
 
                           return Padding(
@@ -366,6 +367,25 @@ class _ListPageState extends State<ListPage> {
                                     : colorScheme.outline,
                               ),
                               title: Text(name),
+                              trailing: count > 0
+                                  ? Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: colorScheme.surfaceContainerHigh,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        '$count',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    )
+                                  : null,
                               onTap: () => _selectGroup(id, name),
                             ),
                           );
@@ -603,6 +623,17 @@ class _ListPageState extends State<ListPage> {
                                       ),
                                     ),
                                     title: Text(content),
+                                    subtitle:
+                                        (item['selected_count'] as int? ?? 0) >
+                                            0
+                                        ? Text(
+                                            '已抽中: ${item['selected_count']}',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: colorScheme.primary,
+                                            ),
+                                          )
+                                        : null,
                                     trailing: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
