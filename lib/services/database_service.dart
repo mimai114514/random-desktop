@@ -287,4 +287,56 @@ class DatabaseService {
       ORDER BY date ASC
     ''');
   }
+
+  // ==================== Item Stats ====================
+
+  /// 获取指定列表中每个项的总抽取次数，按次数降序
+  Future<List<Map<String, dynamic>>> getItemDrawCounts(int listId) async {
+    return await _db.query(
+      'list_items',
+      columns: ['id', 'content', 'selected_count'],
+      where: 'list_id = ?',
+      whereArgs: [listId],
+      orderBy: 'selected_count DESC',
+    );
+  }
+
+  /// 获取指定列表中每个项在最近 N 天内的抽取次数
+  Future<List<Map<String, dynamic>>> getItemDrawCountsByPeriod(
+    int listId,
+    int days,
+  ) async {
+    return await _db.rawQuery(
+      '''
+      SELECT 
+        i.id, i.content,
+        COUNT(l.id) as period_count
+      FROM list_items i
+      LEFT JOIN logs l ON l.item_id = i.id
+        AND l.mode = 'listmode'
+        AND date(l.timestamp) >= date('now', '-$days days')
+      WHERE i.list_id = ?
+      GROUP BY i.id
+      ORDER BY period_count DESC
+    ''',
+      [listId],
+    );
+  }
+
+  /// 获取指定列表中每个项最后被抽取的时间，按时间升序（最久未抽取的在前）
+  Future<List<Map<String, dynamic>>> getItemLastDrawTime(int listId) async {
+    return await _db.rawQuery(
+      '''
+      SELECT
+        i.id, i.content,
+        MAX(l.timestamp) as last_drawn
+      FROM list_items i
+      LEFT JOIN logs l ON l.item_id = i.id AND l.mode = 'listmode'
+      WHERE i.list_id = ?
+      GROUP BY i.id
+      ORDER BY last_drawn IS NOT NULL, last_drawn ASC
+    ''',
+      [listId],
+    );
+  }
 }
