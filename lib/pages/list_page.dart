@@ -20,6 +20,10 @@ class _ListPageState extends State<ListPage> {
   bool _isSearching = false;
   final TextEditingController _searchController = TextEditingController();
 
+  // 排序
+  String _sortField = 'order'; // 'order' or 'selected_count'
+  bool _sortAscending = true;
+
   @override
   void initState() {
     super.initState();
@@ -68,14 +72,29 @@ class _ListPageState extends State<ListPage> {
   void _updateFilteredItems() {
     final query = _searchController.text.trim().toLowerCase();
     setState(() {
+      List<Map<String, dynamic>> result;
       if (query.isEmpty) {
-        _items = List.from(_rawItems);
+        result = List.from(_rawItems);
       } else {
-        _items = _rawItems.where((item) {
+        result = _rawItems.where((item) {
           final content = (item['content'] as String).toLowerCase();
           return content.contains(query);
         }).toList();
       }
+      // 排序
+      if (_sortField == 'selected_count') {
+        result.sort((a, b) {
+          final ca = (a['selected_count'] as int?) ?? 0;
+          final cb = (b['selected_count'] as int?) ?? 0;
+          return _sortAscending ? ca.compareTo(cb) : cb.compareTo(ca);
+        });
+      } else {
+        // 按原序号（rawItems 下标）
+        if (!_sortAscending) {
+          result = result.reversed.toList();
+        }
+      }
+      _items = result;
     });
   }
 
@@ -505,6 +524,80 @@ class _ListPageState extends State<ListPage> {
                                   : Icons.search_rounded,
                             ),
                             tooltip: _isSearching ? '关闭搜索' : '搜索',
+                          ),
+                          // 排序按钮
+                          PopupMenuButton<String>(
+                            tooltip: '排序',
+                            icon: const Icon(Icons.sort_rounded),
+                            onSelected: (value) {
+                              setState(() {
+                                if (value == 'toggle_direction') {
+                                  _sortAscending = !_sortAscending;
+                                } else {
+                                  _sortField = value;
+                                }
+                              });
+                              _updateFilteredItems();
+                            },
+                            itemBuilder: (_) => [
+                              PopupMenuItem(
+                                value: 'order',
+                                child: ListTile(
+                                  leading: Icon(
+                                    Icons.format_list_numbered_rounded,
+                                    color: _sortField == 'order'
+                                        ? colorScheme.primary
+                                        : null,
+                                  ),
+                                  title: Text(
+                                    '按序号',
+                                    style: _sortField == 'order'
+                                        ? TextStyle(
+                                            color: colorScheme.primary,
+                                            fontWeight: FontWeight.w600,
+                                          )
+                                        : null,
+                                  ),
+                                  dense: true,
+                                ),
+                              ),
+                              PopupMenuItem(
+                                value: 'selected_count',
+                                child: ListTile(
+                                  leading: Icon(
+                                    Icons.bar_chart_rounded,
+                                    color: _sortField == 'selected_count'
+                                        ? colorScheme.primary
+                                        : null,
+                                  ),
+                                  title: Text(
+                                    '按抽取次数',
+                                    style: _sortField == 'selected_count'
+                                        ? TextStyle(
+                                            color: colorScheme.primary,
+                                            fontWeight: FontWeight.w600,
+                                          )
+                                        : null,
+                                  ),
+                                  dense: true,
+                                ),
+                              ),
+                              const PopupMenuDivider(),
+                              PopupMenuItem(
+                                value: 'toggle_direction',
+                                child: ListTile(
+                                  leading: Icon(
+                                    _sortAscending
+                                        ? Icons.arrow_upward_rounded
+                                        : Icons.arrow_downward_rounded,
+                                  ),
+                                  title: Text(
+                                    _sortAscending ? '当前：升序' : '当前：降序',
+                                  ),
+                                  dense: true,
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(width: 8),
                           FilledButton.tonalIcon(

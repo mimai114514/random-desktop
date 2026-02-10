@@ -151,9 +151,23 @@ class DatabaseService {
   Future<List<Map<String, dynamic>>> getLogs({
     int limit = 50,
     int offset = 0,
+    String? modeFilter,
+    String? searchQuery,
   }) async {
-    return await _db.rawQuery(
-      '''
+    final where = <String>[];
+    final args = <dynamic>[];
+    if (modeFilter != null) {
+      where.add('l.mode = ?');
+      args.add(modeFilter);
+    }
+    if (searchQuery != null && searchQuery.isNotEmpty) {
+      where.add('(i.content LIKE ? OR CAST(l.result_number AS TEXT) LIKE ?)');
+      args.add('%$searchQuery%');
+      args.add('%$searchQuery%');
+    }
+    final whereClause = where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}';
+    args.addAll([limit, offset]);
+    return await _db.rawQuery('''
       SELECT 
         l.id, l.timestamp, l.mode, l.result_number,
         l.list_id, l.item_id,
@@ -162,15 +176,32 @@ class DatabaseService {
       FROM logs l
       LEFT JOIN lists g ON l.list_id = g.id
       LEFT JOIN list_items i ON l.item_id = i.id
+      $whereClause
       ORDER BY l.id DESC
       LIMIT ? OFFSET ?
-    ''',
-      [limit, offset],
-    );
+    ''', args);
   }
 
-  Future<int> getLogCount() async {
-    final result = await _db.rawQuery('SELECT COUNT(*) as count FROM logs');
+  Future<int> getLogCount({String? modeFilter, String? searchQuery}) async {
+    final where = <String>[];
+    final args = <dynamic>[];
+    if (modeFilter != null) {
+      where.add('l.mode = ?');
+      args.add(modeFilter);
+    }
+    if (searchQuery != null && searchQuery.isNotEmpty) {
+      where.add('(i.content LIKE ? OR CAST(l.result_number AS TEXT) LIKE ?)');
+      args.add('%$searchQuery%');
+      args.add('%$searchQuery%');
+    }
+    final whereClause = where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}';
+    final result = await _db.rawQuery('''
+      SELECT COUNT(*) as count
+      FROM logs l
+      LEFT JOIN lists g ON l.list_id = g.id
+      LEFT JOIN list_items i ON l.item_id = i.id
+      $whereClause
+    ''', args);
     return Sqflite.firstIntValue(result) ?? 0;
   }
 

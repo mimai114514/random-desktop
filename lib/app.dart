@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'services/database_service.dart';
+import 'pages/draw_page.dart';
 import 'pages/list_page.dart';
 import 'pages/log_page.dart';
 import 'pages/stats_page.dart';
@@ -44,6 +45,7 @@ class _MainShellState extends State<MainShell> {
 
   // 导航项配置
   static const List<_NavItem> _navItems = [
+    _NavItem(icon: Icons.shuffle_rounded, label: '抽取'),
     _NavItem(icon: Icons.list_alt_rounded, label: '列表管理'),
     _NavItem(icon: Icons.history_rounded, label: '抽取日志'),
     _NavItem(icon: Icons.bar_chart_rounded, label: '数据统计'),
@@ -98,18 +100,15 @@ class _MainShellState extends State<MainShell> {
                 ),
               ),
               const SizedBox(height: 4),
-              // 导航项
-              ...List.generate(_navItems.length, (i) {
-                final item = _navItems[i];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: NavigationDrawerDestination(
-                    icon: Icon(item.icon),
-                    selectedIcon: Icon(item.icon),
-                    label: Text(item.label),
-                  ),
-                );
-              }),
+              // 导航项（用 SizedBox 间隔，不能用 Padding 包裹）
+              for (int i = 0; i < _navItems.length; i++) ...[
+                if (i > 0) const SizedBox(height: 4),
+                NavigationDrawerDestination(
+                  icon: Icon(_navItems[i].icon),
+                  selectedIcon: Icon(_navItems[i].icon),
+                  label: Text(_navItems[i].label),
+                ),
+              ],
             ],
           ),
           // 竖线分隔
@@ -128,13 +127,15 @@ class _MainShellState extends State<MainShell> {
   Widget _buildPage() {
     switch (_selectedIndex) {
       case 0:
-        return ListPage(db: _db);
+        return DrawPage(db: _db);
       case 1:
-        return LogPage(db: _db);
+        return ListPage(db: _db);
       case 2:
+        return LogPage(db: _db);
+      case 3:
         return StatsPage(db: _db);
       default:
-        return ListPage(db: _db);
+        return DrawPage(db: _db);
     }
   }
 }
