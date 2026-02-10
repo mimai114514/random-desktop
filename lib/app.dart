@@ -69,57 +69,74 @@ class _MainShellState extends State<MainShell> {
     }
 
     return Scaffold(
-      body: Row(
-        children: [
-          // 左侧 NavigationDrawer
-          NavigationDrawer(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) {
-              setState(() => _selectedIndex = index);
-            },
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          const minWidth = 800.0;
+          final needsScroll = constraints.maxWidth < minWidth;
+          Widget content = Row(
             children: [
-              // 顶部标题区域
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-                child: Row(
+              // 左侧 NavigationDrawer (固定宽度为 240)
+              SizedBox(
+                width: 240,
+                child: NavigationDrawer(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (index) {
+                    setState(() => _selectedIndex = index);
+                  },
                   children: [
-                    Icon(
-                      Icons.casino_rounded,
-                      size: 28,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      'Random Desktop',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.primary,
+                    // 顶部标题区域
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.casino_rounded,
+                            size: 28,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            'Random Desktop',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                          ),
+                        ],
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    // 导航项（用 SizedBox 间隔，不能用 Padding 包裹）
+                    for (int i = 0; i < _navItems.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 4),
+                      NavigationDrawerDestination(
+                        icon: Icon(_navItems[i].icon),
+                        selectedIcon: Icon(_navItems[i].icon),
+                        label: Text(_navItems[i].label),
+                      ),
+                    ],
                   ],
                 ),
               ),
-              const SizedBox(height: 4),
-              // 导航项（用 SizedBox 间隔，不能用 Padding 包裹）
-              for (int i = 0; i < _navItems.length; i++) ...[
-                if (i > 0) const SizedBox(height: 4),
-                NavigationDrawerDestination(
-                  icon: Icon(_navItems[i].icon),
-                  selectedIcon: Icon(_navItems[i].icon),
-                  label: Text(_navItems[i].label),
-                ),
-              ],
+              // 竖线分隔
+              VerticalDivider(
+                thickness: 1,
+                width: 1,
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+              // 主内容区
+              Expanded(child: _buildPage()),
             ],
-          ),
-          // 竖线分隔
-          VerticalDivider(
-            thickness: 1,
-            width: 1,
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
-          // 主内容区
-          Expanded(child: _buildPage()),
-        ],
+          );
+          if (needsScroll) {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(width: minWidth, child: content),
+            );
+          }
+          return content;
+        },
       ),
     );
   }

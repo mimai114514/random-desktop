@@ -435,42 +435,46 @@ class _ListPageState extends State<ListPage> {
                       padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.format_list_bulleted_rounded,
-                            size: 28,
-                            color: colorScheme.primary,
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            _selectedGroupName!,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: colorScheme.primary,
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    _selectedGroupName!,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: colorScheme.primary,
+                                        ),
+                                  ),
                                 ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.primaryContainer,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    '${_items.length} 项${_selectedGroupId != null ? ' · 已使用 ${_groups.firstWhere((g) => g['id'] == _selectedGroupId)['selected_count'] ?? 0} 次' : ''}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: colorScheme.onPrimaryContainer,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '${_items.length} 项${_selectedGroupId != null ? ' · 已使用 ${_groups.firstWhere((g) => g['id'] == _selectedGroupId)['selected_count'] ?? 0} 次' : ''}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: colorScheme.onPrimaryContainer,
-                              ),
-                            ),
-                          ),
-                          const Spacer(),
                           AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
-                            width: _isSearching ? 240 : 0,
+                            width: _isSearching ? 200 : 0,
                             height: 40,
                             margin: const EdgeInsets.only(right: 8),
                             decoration: BoxDecoration(
@@ -496,11 +500,6 @@ class _ListPageState extends State<ListPage> {
                                         ),
                                         onPressed: () {
                                           _searchController.clear();
-                                          // Keep searching mode but clear text? Or close search?
-                                          // User typically expects 'X' to clear text, and maybe close if empty?
-                                          // Let's make the main button toggle mode.
-                                          // Here just clear text.
-                                          // Actually, let's make this small X just clear text.
                                         },
                                       ),
                                     ),
@@ -599,13 +598,11 @@ class _ListPageState extends State<ListPage> {
                               ),
                             ],
                           ),
-                          const SizedBox(width: 8),
                           FilledButton.tonalIcon(
                             onPressed: _showAddItemDialog,
                             icon: const Icon(Icons.add_rounded),
                             label: const Text('添加项'),
                           ),
-                          const SizedBox(width: 8),
                           PopupMenuButton<String>(
                             tooltip: '更多操作',
                             icon: const Icon(Icons.more_vert_rounded),
@@ -689,18 +686,6 @@ class _ListPageState extends State<ListPage> {
                                     horizontal: 4,
                                   ),
                                   child: ListTile(
-                                    leading: CircleAvatar(
-                                      radius: 16,
-                                      backgroundColor:
-                                          colorScheme.primaryContainer,
-                                      child: Text(
-                                        '${i + 1}',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: colorScheme.onPrimaryContainer,
-                                        ),
-                                      ),
-                                    ),
                                     title: Text(content),
                                     subtitle:
                                         (item['selected_count'] as int? ?? 0) >
