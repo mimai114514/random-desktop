@@ -38,33 +38,6 @@ class _LogPageState extends State<LogPage> {
     });
   }
 
-  Future<void> _clearAllLogs() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.delete_sweep_rounded, color: Colors.red),
-        title: const Text('清空日志'),
-        content: const Text('确定要清空所有抽取日志吗？此操作不可撤销。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('清空'),
-          ),
-        ],
-      ),
-    );
-    if (confirm == true) {
-      await widget.db.clearLogs();
-      _currentPage = 0;
-      await _loadLogs();
-    }
-  }
-
   String _formatTimestamp(String? timestamp) {
     if (timestamp == null) return '未知时间';
     try {
@@ -138,14 +111,6 @@ class _LogPageState extends State<LogPage> {
                 icon: const Icon(Icons.refresh_rounded),
                 tooltip: '刷新',
               ),
-              const SizedBox(width: 4),
-              if (_totalCount > 0)
-                IconButton(
-                  onPressed: _clearAllLogs,
-                  icon: const Icon(Icons.delete_sweep_rounded),
-                  tooltip: '清空日志',
-                  color: Colors.red.shade300,
-                ),
             ],
           ),
         ),
@@ -212,15 +177,6 @@ class _LogPageState extends State<LogPage> {
                             fontSize: 12,
                             color: colorScheme.outline,
                           ),
-                        ),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          iconSize: 18,
-                          color: colorScheme.outline,
-                          onPressed: () async {
-                            await widget.db.deleteLog(log['id'] as int);
-                            await _loadLogs();
-                          },
                         ),
                       ),
                     );

@@ -94,8 +94,13 @@ class _ListPageState extends State<ListPage> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.create_new_folder_rounded),
-        title: const Text('新建列表'),
+        title: Row(
+          children: [
+            const Icon(Icons.create_new_folder_rounded),
+            const SizedBox(width: 8),
+            const Text('新建列表'),
+          ],
+        ),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -345,7 +350,7 @@ class _ListPageState extends State<ListPage> {
                           final group = _groups[i];
                           final id = group['id'] as int;
                           final name = group['name'] as String;
-                          final count = group['selected_count'] as int? ?? 0;
+
                           final isSelected = id == _selectedGroupId;
 
                           return Padding(
@@ -367,25 +372,6 @@ class _ListPageState extends State<ListPage> {
                                     : colorScheme.outline,
                               ),
                               title: Text(name),
-                              trailing: count > 0
-                                  ? Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: colorScheme.surfaceContainerHigh,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        '$count',
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    )
-                                  : null,
                               onTap: () => _selectGroup(id, name),
                             ),
                           );
@@ -455,7 +441,7 @@ class _ListPageState extends State<ListPage> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
-                              '${_items.length} 项',
+                              '${_items.length} 项${_selectedGroupId != null ? ' · 已使用 ${_groups.firstWhere((g) => g['id'] == _selectedGroupId)['selected_count'] ?? 0} 次' : ''}',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: colorScheme.onPrimaryContainer,

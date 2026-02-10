@@ -101,10 +101,13 @@ class _MainShellState extends State<MainShell> {
               // 导航项
               ...List.generate(_navItems.length, (i) {
                 final item = _navItems[i];
-                return NavigationDrawerDestination(
-                  icon: Icon(item.icon),
-                  selectedIcon: Icon(item.icon),
-                  label: Text(item.label),
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: NavigationDrawerDestination(
+                    icon: Icon(item.icon),
+                    selectedIcon: Icon(item.icon),
+                    label: Text(item.label),
+                  ),
                 );
               }),
             ],
