@@ -1,0 +1,50 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+coverage/
+
+# Web related
+web/icons/Icon-192.png
+web/icons/Icon-512.png
+
+# Android related
+**/android/app/google-services.json
+android/key.properties
+android/local.properties
+
+# iOS/macOS related
+**/ios/Flutter/Assets.car
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/App.framework
+**/ios/Flutter/flutter_assets/
+**/ios/flutter_project_args
+**/macos/Flutter/ephemeral/
+
+# Windows related
+windows/flutter/ephemeral/
