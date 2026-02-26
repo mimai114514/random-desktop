@@ -29,7 +29,7 @@ class DatabaseService {
       },
       onCreate: (db, version) async {
         await db.execute('''
-          CREATE TABLE lists (
+          CREATE TABLE IF NOT EXISTS lists (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             sort_order INTEGER DEFAULT 0,
@@ -38,7 +38,7 @@ class DatabaseService {
         ''');
 
         await db.execute('''
-          CREATE TABLE list_items (
+          CREATE TABLE IF NOT EXISTS list_items (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             list_id INTEGER NOT NULL,
             content TEXT NOT NULL,
@@ -49,7 +49,7 @@ class DatabaseService {
         ''');
 
         await db.execute('''
-          CREATE TABLE logs (
+          CREATE TABLE IF NOT EXISTS logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             timestamp TEXT NOT NULL,
             mode TEXT NOT NULL,
